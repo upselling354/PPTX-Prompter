@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPTX Prompt Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c14;
+    --surface: #13131f;
+    --surface2: #1a1a2e;
+    --surface3: #22223b;
+    --border: rgba(139,92,246,0.15);
+    --border2: rgba(139,92,246,0.3);
+    --purple: #8b5cf6;
+    --purple-dim: #6d28d9;
+    --purple-light: rgba(139,92,246,0.12);
+    --purple-glow: rgba(139,92,246,0.08);
+    --text: #f0eeff;
+    --text2: #a89ec8;
+    --text3: #6b6487;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo span { color: var(--purple); }
+  .badge {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--purple-light);
+    color: var(--purple);
+    border: 1px solid var(--border2);
+    padding: 3px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+    .output-panel { position: static !important; }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    grid-column: 1 / -1;
+    padding: 2.5rem 0 1.5rem;
+  }
+  .hero-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 span { color: var(--purple); }
+  .hero p {
+    color: var(--text2);
+    font-size: 1rem;
+    max-width: 600px;
+    font-weight: 300;
+  }
+
+  /* ── FORM SECTION ── */
+  .form-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .section-card:focus-within { border-color: var(--border2); }
+
+  .section-header {
+    padding: 1rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-num {
+    width: 28px; height: 28px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .section-header p {
+    font-size: 0.78rem;
+    color: var(--text3);
+    margin-left: auto;
+    font-weight: 300;
+  }
+
+  .section-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  /* ── FIELDS ── */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field label .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--purple);
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+  .field input::placeholder, .field textarea::placeholder { color: var(--text3); }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+    background: var(--surface3);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  .field select option { background: #1a1a2e; }
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.55; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ── CHECKBOX GROUP ── */
+  .check-group {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .check-item { display: none; }
+  .check-label {
+    display: flex; align-items: center; gap: 7px;
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .check-label::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text3);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .check-item:checked + .check-label {
+    background: var(--purple-light);
+    border-color: var(--purple);
+    color: var(--text);
+  }
+  .check-item:checked + .check-label::before {
+    background: var(--purple);
+    border-color: var(--purple);
+  }
+
+  /* ── PRINCIPLES STRIP ── */
+  .principles {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .principles-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    width: 100%;
+    margin-bottom: 0.25rem;
+  }
+  .principle-chip {
+    font-size: 0.75rem;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 10px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  /* ── GENERATE BUTTON ── */
+  .generate-btn {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 16px 2rem;
+    cursor: pointer;
+    width: 100%;
+    letter-spacing: 0.01em;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .generate-btn:hover { background: #7c3aed; transform: translateY(-1px); }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn svg { width: 18px; height: 18px; }
+
+  /* ── OUTPUT PANEL ── */
+  .output-panel {
+    position: sticky;
+    top: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .output-header {
+    padding: 1rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .output-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text3);
+  }
+  .status-dot.active { background: var(--green); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+
+  .copy-btn {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .copy-btn:hover { border-color: var(--purple); color: var(--text); }
+  .copy-btn.copied { background: rgba(16,185,129,0.15); border-color: var(--green); color: var(--green); }
+
+  .output-body {
+    padding: 1.5rem;
+    min-height: 300px;
+    max-height: 65vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface3) transparent;
+  }
+
+  .output-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 260px;
+    gap: 1rem;
+    color: var(--text3);
+    text-align: center;
+  }
+  .output-empty svg {
+    width: 48px; height: 48px;
+    opacity: 0.3;
+  }
+  .output-empty p { font-size: 0.85rem; font-weight: 300; line-height: 1.7; }
+
+  pre.prompt-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre.prompt-text .section-label {
+    color: var(--purple);
+    font-weight: 500;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+  pre.prompt-text .section-label:first-child { margin-top: 0; }
+  pre.prompt-text .line { display: block; }
+  pre.prompt-text .bullet { color: var(--text); }
+  pre.prompt-text .value { color: var(--text); font-weight: 500; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--purple);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-lbl { font-size: 0.72rem; color: var(--text3); font-weight: 300; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    PPTX<span>Prompt</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="text-align:right;line-height:1.3;">
+      <div style="font-family:'Syne',sans-serif;font-size:0.78rem;font-weight:700;color:#8b5cf6;letter-spacing:0.04em;">SkillBrick_ID</div>
+      <div style="font-size:0.68rem;color:#6b6487;font-weight:300;letter-spacing:0.02em;">Steva Rizqi Pramudhia</div>
+    </div>
+    <div style="width:1px;height:28px;background:rgba(139,92,246,0.2);"></div>
+    <div class="badge">Generator v1.0</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">✦ Presentation AI Prompt Builder</div>
+    <h1>Buat Prompt Presentasi<br><span>PowerPoint yang Sempurna</span></h1>
+    <p>Isi formulir di bawah, sistem akan menghasilkan prompt terstruktur lengkap yang siap digunakan di ChatGPT, Claude, atau AI lainnya untuk membuat slide deck profesional.</p>
+  </div>
+
+  <!-- ═══ FORM PANEL ═══ -->
+  <div class="form-panel">
+
+    <!-- SECTION 1 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>Identitas Presentasi</h2>
+        <p>6 field</p>
+      </div>
+      <div class="section-body">
+        <div class="field">
+          <label><span class="dot"></span>Judul / Topik Presentasi</label>
+          <input type="text" id="judul" placeholder="Contoh: Strategi Marketing Digital 2025 untuk Property">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label><span class="dot"></span>Jenis / Tujuan</label>
+            <select id="jenis">
+              <option value="">Pilih tujuan...</option>
+              <option>Pitching ke Investor</option>
+              <option>Presentasi Klien</option>
+              <option>Edukasi / Seminar</option>
+              <option>Training Internal</option>
+              <option>Laporan Kinerja</option>
+              <option>Peluncuran Produk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span class="dot"></span>Bahasa</label>
+            <select id="bahasa">
+              <option value="">Pilih bahasa...</option>
+              <option>Indonesia</option>
+              <option>Inggris</option>
+              <option>Bilingual (ID + EN)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label><span class="dot"></span>Target Audiens</label>
+          <input type="text" id="audiens" placeholder="Contoh: Investor properti, usia 35-50 tahun, high net worth">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label><span class="dot"></span>Jumlah Slide</label>
+            <select id="slide">
+              <option value="">Pilih jumlah...</option>
+              <option>5–7 Slide (Singkat)</option>
+              <option>10–12 Slide (Standar)</option>
+              <option>15–20 Slide (Mendetail)</option>
+              <option>20–30 Slide (Komprehensif)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span class="dot"></span>Durasi Presentasi</label>
+            <select id="durasi">
+              <option value="">Pilih durasi...</option>
+              <option>5–10 Menit</option>
+              <option>10–15 Menit</option>
+              <option>20–30 Menit</option>
+              <option>45–60 Menit</option>
+              <option>90 Menit+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <h2>Konten & Pesan</h2>
+        <p>3 field</p>
+      </div>
+      <div class="section-body">
+        <div class="field">
+          <label><span class="dot"></span>Poin Utama (3–5 poin kunci)</label>
+          <textarea id="poin" placeholder="Contoh:&#10;- Pertumbuhan pasar properti Bandung 2024&#10;- Keunggulan lokasi Arcadia Townhouse Cimahi&#10;- ROI investasi vs kompetitor&#10;- Skema KPR & DP ringan&#10;- Testimonial pembeli"></textarea>
+        </div>
+        <div class="field">
+          <label><span class="dot"></span>Data / Bukti Pendukung</label>
+          <textarea id="data" placeholder="Contoh: Harga mulai Rp820 juta, Cicilan mulai 4,6 jt/bln, 80% unit terjual dalam 6 bulan, Rating developer 4.8/5..."></textarea>
+        </div>
+        <div class="field">
+          <label><span class="dot"></span>Pesan Utama / Call to Action</label>
+          <input type="text" id="cta" placeholder="Contoh: Booking sekarang dengan DP hanya Rp5 juta">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <h2>Gaya Desain Visual</h2>
+        <p>3 field</p>
+      </div>
+      <div class="section-body">
+        <div class="field-row">
+          <div class="field">
+            <label><span class="dot"></span>Gaya / Tone Desain</label>
+            <select id="gaya">
+              <option value="">Pilih gaya...</option>
+              <option>Profesional & Elegan</option>
+              <option>Modern & Minimalis</option>
+              <option>Startup & Bold</option>
+              <option>Korporat & Formal</option>
+              <option>Kreatif & Dinamis</option>
+              <option>Luxury & Premium</option>
+            </select>
+          </div>
+          <div class="field">
+            <label><span class="dot"></span>Skema Warna</label>
+            <input type="text" id="warna" placeholder="Contoh: Navy, Gold, Putih">
+          </div>
+        </div>
+        <div class="field">
+          <label><span class="dot"></span>Elemen Visual yang Diinginkan</label>
+          <div class="check-group" id="elemen-group">
+            <input class="check-item" type="checkbox" id="e1" value="Infografis">
+            <label class="check-label" for="e1">Infografis</label>
+            <input class="check-item" type="checkbox" id="e2" value="Ikon & Ilustrasi">
+            <label class="check-label" for="e2">Ikon & Ilustrasi</label>
+            <input class="check-item" type="checkbox" id="e3" value="Grafik & Chart">
+            <label class="check-label" for="e3">Grafik & Chart</label>
+            <input class="check-item" type="checkbox" id="e4" value="Foto HD">
+            <label class="check-label" for="e4">Foto HD</label>
+            <input class="check-item" type="checkbox" id="e5" value="Timeline">
+            <label class="check-label" for="e5">Timeline</label>
+            <input class="check-item" type="checkbox" id="e6" value="Mockup 3D">
+            <label class="check-label" for="e6">Mockup 3D</label>
+            <input class="check-item" type="checkbox" id="e7" value="Kotak Testimonial">
+            <label class="check-label" for="e7">Kotak Testimonial</label>
+            <input class="check-item" type="checkbox" id="e8" value="Comparison Table">
+            <label class="check-label" for="e8">Comparison Table</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <h2>Instruksi Tambahan</h2>
+        <p>2 field</p>
+      </div>
+      <div class="section-body">
+        <div class="field">
+          <label><span class="dot"></span>Tone / Gaya Bahasa</label>
+          <div class="check-group" id="tone-group">
+            <input class="check-item" type="checkbox" id="t1" value="Percaya Diri & Assertif">
+            <label class="check-label" for="t1">Percaya Diri</label>
+            <input class="check-item" type="checkbox" id="t2" value="Data-driven & Analitis">
+            <label class="check-label" for="t2">Data-driven</label>
+            <input class="check-item" type="checkbox" id="t3" value="Storytelling & Naratif">
+            <label class="check-label" for="t3">Storytelling</label>
+            <input class="check-item" type="checkbox" id="t4" value="Simple & To the Point">
+            <label class="check-label" for="t4">Simple & Ringkas</label>
+            <input class="check-item" type="checkbox" id="t5" value="Inspiratif & Motivatif">
+            <label class="check-label" for="t5">Inspiratif</label>
+            <input class="check-item" type="checkbox" id="t6" value="Teknis & Detail">
+            <label class="check-label" for="t6">Teknis & Detail</label>
+          </div>
+        </div>
+        <div class="field">
+          <label><span class="dot"></span>Informasi Tambahan</label>
+          <textarea id="tambahan" placeholder="Konteks khusus, brand identity, nama perusahaan, tone visual, atau instruksi lain yang relevan..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRINCIPLES -->
+    <div class="principles">
+      <div class="principles-title">✦ Prinsip desain yang akan dimasukkan ke prompt</div>
+      <span class="principle-chip">Satu Slide Satu Pesan</span>
+      <span class="principle-chip">Prinsip 5-5-5</span>
+      <span class="principle-chip">Bullet Points Efektif</span>
+      <span class="principle-chip">Berbasis Data</span>
+      <span class="principle-chip">Struktur Logis</span>
+      <span class="principle-chip">Desain Simpel & Konsisten</span>
+      <span class="principle-chip">Kontras Tinggi</span>
+      <span class="principle-chip">Font Mudah Dibaca</span>
+      <span class="principle-chip">Visual Berkualitas Tinggi</span>
+      <span class="principle-chip">White Space Maksimal</span>
+    </div>
+
+    <!-- GENERATE -->
+    <button class="generate-btn" onclick="generatePrompt()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Generate Prompt
+    </button>
+
+  </div><!-- /form-panel -->
+
+  <!-- ═══ OUTPUT PANEL ═══ -->
+  <div class="output-panel">
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-char">0</div>
+        <div class="stat-lbl">Karakter</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-word">0</div>
+        <div class="stat-lbl">Kata</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-section">0</div>
+        <div class="stat-lbl">Seksi Prompt</div>
+      </div>
+    </div>
+
+    <div class="output-card">
+      <div class="output-header">
+        <h3>
+          <div class="status-dot" id="status-dot"></div>
+          Output Prompt
+        </h3>
+        <button class="copy-btn" id="copy-btn" onclick="copyPrompt()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Salin Prompt
+        </button>
+      </div>
+      <div class="output-body" id="output-body">
+        <div class="output-empty" id="output-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="M9 9h6M9 12h4M9 15h6"/>
+          </svg>
+          <p>Isi formulir di sebelah kiri<br>lalu klik <strong>Generate Prompt</strong><br>untuk melihat hasilnya di sini.</p>
+        </div>
+        <pre class="prompt-text" id="prompt-output" style="display:none"></pre>
+      </div>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.5rem;">
+      <div style="font-size:0.72rem; color: var(--text3); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.5rem; font-weight:500;">Cara Pakai</div>
+      <div style="font-size:0.8rem; color: var(--text2); line-height:1.8; font-weight:300;">
+        1. Salin prompt yang dihasilkan<br>
+        2. Buka ChatGPT, Claude, atau Gemini<br>
+        3. Tempel & kirim — AI akan membuat outline slide lengkap<br>
+        4. Gunakan output AI di PowerPoint / Canva / Google Slides
+      </div>
+    </div>
+
+  </div><!-- /output-panel -->
+
+</div><!-- /container -->
+
+<footer style="border-top:1px solid rgba(139,92,246,0.12);margin-top:2rem;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div style="width:34px;height:34px;background:#1a1a2e;border:1px solid rgba(139,92,246,0.4);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🧱</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;color:#f0eeff;letter-spacing:-0.01em;">SkillBrick<span style="color:#8b5cf6;">_ID</span></div>
+      <div style="font-size:0.72rem;color:#6b6487;font-weight:300;margin-top:1px;">by Steva Rizqi Pramudhia</div>
+    </div>
+  </div>
+  <div style="font-size:0.75rem;color:#6b6487;font-weight:300;text-align:right;line-height:1.7;">
+    PPTX Prompt Generator &middot; Presentation AI Tools<br>
+    <span style="color:rgba(139,92,246,0.6);">&#x2736; Build. Learn. Scale.</span>
+  </div>
+</footer>
+
+<script>
+  let generatedPrompt = '';
+
+  function getChecked(groupId) {
+    const group = document.getElementById(groupId);
+    const checked = [...group.querySelectorAll('input[type="checkbox"]:checked')];
+    return checked.map(c => c.value);
+  }
+
+  function v(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function generatePrompt() {
+    const judul = v('judul');
+    const jenis = v('jenis');
+    const audiens = v('audiens');
+    const slide = v('slide');
+    const durasi = v('durasi');
+    const bahasa = v('bahasa');
+    const poin = v('poin');
+    const data = v('data');
+    const cta = v('cta');
+    const gaya = v('gaya');
+    const warna = v('warna');
+    const tambahan = v('tambahan');
+    const elemen = getChecked('elemen-group');
+    const tone = getChecked('tone-group');
+
+    let lines = [];
+
+    // Header
+    lines.push(`╔══════════════════════════════════════════════╗`);
+    lines.push(`  PROMPT GENERATOR — PRESENTASI POWERPOINT`);
+    lines.push(`  SkillBrick_ID | Steva Rizqi Pramudhia`);
+    lines.push(`╚══════════════════════════════════════════════╝`);
+    lines.push(``);
+    lines.push(`Buatkan saya outline presentasi PowerPoint yang profesional dan siap diproduksi berdasarkan spesifikasi berikut:`);
+    lines.push(``);
+
+    // Section 1
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`[1] INFORMASI DASAR`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`• Judul / Topik    : ${judul || '[Belum diisi]'}`);
+    lines.push(`• Jenis Presentasi : ${jenis || '[Belum dipilih]'}`);
+    lines.push(`• Target Audiens   : ${audiens || '[Belum diisi]'}`);
+    lines.push(`• Jumlah Slide     : ${slide || '[Belum dipilih]'}`);
+    lines.push(`• Durasi           : ${durasi || '[Belum dipilih]'}`);
+    lines.push(`• Bahasa           : ${bahasa || '[Belum dipilih]'}`);
+    lines.push(``);
+
+    // Section 2
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`[2] KONTEN & PESAN UTAMA`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    if (poin) {
+      lines.push(`Poin Kunci yang Harus Disampaikan:`);
+      poin.split('\n').forEach(p => p.trim() && lines.push(`  ${p.trim()}`));
+    }
+    if (data) {
+      lines.push(``);
+      lines.push(`Data & Statistik Pendukung:`);
+      data.split('\n').forEach(d => d.trim() && lines.push(`  ${d.trim()}`));
+    }
+    if (cta) {
+      lines.push(``);
+      lines.push(`Call to Action / Pesan Penutup:`);
+      lines.push(`  → ${cta}`);
+    }
+    lines.push(``);
+
+    // Section 3 - Principles
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`[3] PRINSIP DESAIN (WAJIB DIIKUTI)`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`Terapkan semua prinsip berikut secara ketat pada setiap slide:`);
+    lines.push(``);
+    lines.push(`1. SATU SLIDE SATU PESAN — Setiap slide hanya menyampaikan satu ide utama.`);
+    lines.push(`   Jangan menjejalkan banyak informasi dalam satu slide.`);
+    lines.push(``);
+    lines.push(`2. PRINSIP 5-5-5 — Maksimal 5 bullet point per slide, 5 kata per bullet,`);
+    lines.push(`   dan 5 baris teks per slide. Lebih sedikit lebih baik.`);
+    lines.push(``);
+    lines.push(`3. BULLET POINTS EFEKTIF — Gunakan kata kerja aktif, hindari kalimat panjang.`);
+    lines.push(`   Setiap poin harus langsung ke inti pesan.`);
+    lines.push(``);
+    lines.push(`4. BERBASIS DATA — Dukung setiap klaim dengan angka, persentase, atau fakta`);
+    lines.push(`   yang spesifik. Data meningkatkan kredibilitas.`);
+    lines.push(``);
+    lines.push(`5. STRUKTUR LOGIS — Ikuti alur: Pembuka (hook) → Isi (konten) → Penutup (CTA).`);
+    lines.push(`   Transisi antar slide harus natural dan mengalir.`);
+    lines.push(``);
+    lines.push(`6. DESAIN SIMPEL & KONSISTEN — Gunakan maksimal 2-3 font dan 3-4 warna utama.`);
+    lines.push(`   Konsistensi visual di seluruh deck.`);
+    lines.push(``);
+    lines.push(`7. KONTRAS TINGGI — Teks harus mudah terbaca dari jarak jauh. Gunakan warna`);
+    lines.push(`   teks yang kontras dengan background.`);
+    lines.push(``);
+    lines.push(`8. FONT MUDAH DIBACA — Body text minimum 24pt, judul minimum 36pt.`);
+    lines.push(`   Hindari font dekoratif untuk teks utama.`);
+    lines.push(``);
+    lines.push(`9. VISUAL BERKUALITAS TINGGI — Setiap visual harus relevan dan mendukung pesan.`);
+    lines.push(`   Hindari clip art atau gambar generik.`);
+    lines.push(``);
+    lines.push(`10. WHITE SPACE — Beri ruang napas pada slide. Jangan takut kosong.`);
+    lines.push(`    White space meningkatkan keterbacaan dan keeleganan.`);
+    lines.push(``);
+
+    // Section 4 - Visual Style
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`[4] GAYA & TONE VISUAL`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`• Gaya Visual    : ${gaya || 'Profesional & Elegan'}`);
+    lines.push(`• Skema Warna    : ${warna || '[Bebas, sesuaikan dengan topik]'}`);
+    lines.push(`• Tone Bahasa    : ${tone.length ? tone.join(', ') : '[Belum dipilih]'}`);
+    if (elemen.length) {
+      lines.push(`• Elemen Visual  : ${elemen.join(' | ')}`);
+    }
+    lines.push(``);
+
+    // Section 5 - Output Format
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`[5] FORMAT OUTPUT YANG DIINGINKAN`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`Untuk setiap slide, berikan detail dalam format berikut:`);
+    lines.push(``);
+    lines.push(`┌─────────────────────────────────────┐`);
+    lines.push(`  SLIDE [Nomor]`);
+    lines.push(`  Judul Slide    : [Judul singkat dan powerful]`);
+    lines.push(`  Pesan Utama    : [Satu kalimat inti yang ingin disampaikan]`);
+    lines.push(`  Konten         : [Poin-poin atau teks slide — max 5 bullet]`);
+    lines.push(`  Elemen Visual  : [Grafik / Foto / Ikon / Ilustrasi yang disarankan]`);
+    lines.push(`  Catatan Pres.  : [Tips untuk pembicara — jangan tampilkan di slide]`);
+    lines.push(`  Layout         : [Full image / Two column / Title-only / dll]`);
+    lines.push(`└─────────────────────────────────────┘`);
+    lines.push(``);
+    lines.push(`Susun slide dalam struktur:`);
+    lines.push(`  1. Cover / Title Slide — Hook yang kuat`);
+    lines.push(`  2. Agenda / Daftar Isi (opsional)`);
+    lines.push(`  3. Opening Hook — Masalah / Peluang`);
+    lines.push(`  4-X. Isi Utama — Sesuai poin kunci`);
+    lines.push(`  X+1. Data & Bukti — Validasi klaim`);
+    lines.push(`  X+2. Solusi / Penawaran — Value proposition`);
+    lines.push(`  Akhir. CTA / Closing — Ajakan tindakan yang jelas`);
+    lines.push(``);
+
+    // Additional info
+    if (tambahan) {
+      lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+      lines.push(`[6] INFORMASI & KONTEKS TAMBAHAN`);
+      lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+      tambahan.split('\n').forEach(t => t.trim() && lines.push(t.trim()));
+      lines.push(``);
+    }
+
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(`CATATAN PENTING:`);
+    lines.push(`Pastikan setiap slide memiliki satu pesan yang crystal clear.`);
+    lines.push(`Presentasi ini harus membuat audiens mengambil tindakan.`);
+    lines.push(`Gunakan bahasa yang kuat, visual yang memorable, data yang meyakinkan.`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`);
+    lines.push(``);
+    lines.push(`Generated by SkillBrick_ID | Steva Rizqi Pramudhia`);
+    lines.push(`Build. Learn. Scale.`);
+
+    generatedPrompt = lines.join('\n');
+
+    // Render output
+    const pre = document.getElementById('prompt-output');
+    pre.textContent = generatedPrompt;
+    pre.style.display = 'block';
+    document.getElementById('output-empty').style.display = 'none';
+    document.getElementById('status-dot').classList.add('active');
+
+    // Stats
+    const chars = generatedPrompt.length;
+    const words = generatedPrompt.split(/\s+/).filter(Boolean).length;
+    document.getElementById('stat-char').textContent = chars.toLocaleString('id');
+    document.getElementById('stat-word').textContent = words.toLocaleString('id');
+    document.getElementById('stat-section').textContent = tambahan ? '6' : '5';
+
+    // Scroll to output on mobile
+    if (window.innerWidth < 900) {
+      document.getElementById('output-body').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function copyPrompt() {
+    if (!generatedPrompt) {
+      const btn = document.getElementById('copy-btn');
+      btn.style.borderColor = '#f59e0b';
+      btn.style.color = '#f59e0b';
+      btn.textContent = '⚠ Generate dulu!';
+      setTimeout(() => {
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Salin Prompt`;
+      }, 2000);
+      return;
+    }
+
+    function onSuccess() {
+      const btn = document.getElementById('copy-btn');
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Tersalin!`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Salin Prompt`;
+      }, 2500);
+    }
+
+    function onFail() {
+      const btn = document.getElementById('copy-btn');
+      btn.style.borderColor = '#ef4444';
+      btn.style.color = '#ef4444';
+      btn.textContent = '✕ Gagal, coba select manual';
+      setTimeout(() => {
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Salin Prompt`;
+      }, 3000);
+    }
+
+    // Modern clipboard API (HTTPS / localhost)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(generatedPrompt).then(onSuccess).catch(() => {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+
+    function fallbackCopy() {
+      const ta = document.createElement('textarea');
+      ta.value = generatedPrompt;
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      try {
+        const ok = document.execCommand('copy');
+        ok ? onSuccess() : onFail();
+      } catch(e) {
+        onFail();
+      }
+      document.body.removeChild(ta);
+    }
+  }
+</script>
+</body>
+</html>
